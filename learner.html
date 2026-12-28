@@ -1,1 +1,93 @@
 
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learner Report Card</title>
+<style>
+body{font-family:Arial;padding:15px;background:#eef3ee}
+.card{background:white;padding:20px;border-radius:14px;max-width:650px;margin:auto}
+input,select,button{width:100%;padding:14px;margin:7px 0;font-size:17px;box-sizing:border-box}
+button{background:green;color:white;border:0;border-radius:9px}
+.blue{background:#1565c0}
+table{width:100%;border-collapse:collapse}
+td,th{border:1px solid #999;padding:9px;text-align:left}
+@media print{button,input,select,.no{display:none}}
+</style>
+</head>
+<body>
+<div class="card">
+<h2 class="no">Ntatumbila Day Secondary School</h2>
+<h3 class="no">Learner Report Card</h3>
+
+<input id="exam" placeholder="Examination Number">
+<input id="year" type="number" value="2026">
+<select id="term">
+<option>Term 1</option>
+<option>Term 2</option>
+<option>Term 3</option>
+</select>
+
+<button onclick="viewReport()">VIEW REPORT CARD</button>
+<button class="blue" onclick="window.print()">PRINT REPORT CARD</button>
+
+<p id="msg"></p>
+<div id="out"></div>
+</div>
+
+<script>
+function grade(m){
+if(m>=75)return "Distinction";
+if(m>=65)return "Merit";
+if(m>=55)return "Credit";
+if(m>=45)return "Pass";
+return "Fail";
+}
+
+function viewReport(){
+var D=[];
+try{D=JSON.parse(localStorage.getItem("results")||"[]");}catch(e){}
+
+var ex=document.getElementById("exam").value.trim();
+var yr=document.getElementById("year").value;
+var tm=document.getElementById("term").value;
+
+var rows=D.filter(function(r){
+return String(r.exam)==ex && String(r.year)==yr && r.term==tm;
+});
+
+if(rows.length==0){
+document.getElementById("msg").innerText="Report not found";
+document.getElementById("out").innerHTML="";
+return;
+}
+
+document.getElementById("msg").innerText="";
+var r=rows[0];
+var total=0;
+var html="<h2>Ntatumbila Day Secondary School</h2>";
+html+="<h3>REPORT CARD</h3>";
+html+="<p><b>Name:</b> "+r.name+"<br>";
+html+="<b>Sex:</b> "+r.sex+"<br>";
+html+="<b>Examination Number:</b> "+r.exam+"<br>";
+html+="<b>Class:</b> "+r.cls+"<br>";
+html+="<b>Academic Year:</b> "+r.year+"<br>";
+html+="<b>Term:</b> "+r.term+"</p>";
+html+="<table><tr><th>Subject</th><th>Mark / 100</th><th>Grade</th></tr>";
+
+for(var i=0;i<rows.length;i++){
+total+=Number(rows[i].mark);
+html+="<tr><td>"+rows[i].subject+"</td><td>"+rows[i].mark+"</td><td>"+grade(rows[i].mark)+"</td></tr>";
+}
+
+var avg=Math.round(total/rows.length);
+html+="</table>";
+html+="<p><b>Total: "+total+"<br>Average: "+avg+"%<br>Overall: "+grade(avg)+"</b></p>";
+html+="<p>Class Teacher: ____________________</p>";
+html+="<p>Head Teacher: ____________________</p>";
+
+document.getElementById("out").innerHTML=html;
+}
+</script>
+</body>
+</html>
